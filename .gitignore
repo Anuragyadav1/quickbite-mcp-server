@@ -1,0 +1,4 @@
+node_modules
+dist
+.env
+BACKEND_FIXES.md
