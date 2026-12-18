@@ -32,10 +32,19 @@ Agent / MCP client ──stdio──▶ quickbite-mcp-server ──HTTP+JWT─�
 
 ## Run
 
+Requires Node 20.6+ and a running QuickBite backend.
+
 ```bash
-cp .env.example .env        # set QUICKBITE_API_URL and QUICKBITE_TOKEN
 npm install && npm run build && npm test
 ```
+
+Get a JWT by logging in to the backend (`POST /api/user/login` for a customer, `POST /api/user/admin-login` for an admin), then run:
+
+```bash
+QUICKBITE_API_URL=http://localhost:4000 QUICKBITE_TOKEN=<jwt> node dist/index.js
+```
+
+(or `node --env-file=.env dist/index.js` after copying `.env.example` to `.env`)
 
 Claude Desktop / any MCP client config:
 
@@ -58,3 +67,9 @@ Claude Desktop / any MCP client config:
 
 Define it with `tool({...})` in `src/tools.ts` (name, role, zod input/output, handler) and add it to `ALL_TOOLS`.
 Authn, authz, limits, validation, audit and error mapping come for free from `executeTool`.
+
+## Limitations
+
+- Idempotency keys and rate-limit counters are in memory: they reset on restart and aren't shared across instances (a production version would use Redis).
+- The server acts as one user per process (the configured token); there is no per-session login.
+- It relies on the backend for final authorization; the role check here is an extra layer, not a replacement.
